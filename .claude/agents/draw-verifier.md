@@ -23,12 +23,12 @@ You verify GhostyRaffle, a stateless secret gift exchange built on Next.js 16. T
    - fewer than 3 participants throws
    - across runs, each participant's receiver varies (a rough distribution check: no receiver is impossible or wildly over-represented)
 
-4. **Email template.** Call `buildEmailHtml` and `buildEmailSubject` from `lib/email-template.ts` for both themes with hostile names (`<script>alert(1)</script>`, `"><img src=x>`, `Alice\r\nBcc: x@example.com`). Confirm the HTML contains the escaped forms and no raw tags from the input, and the subject contains no CR or LF.
+4. **Email template.** Call `buildEmailHtml` from `lib/email-template.ts` for both themes with hostile names (`<script>alert(1)</script>`, `"><img src=x>`, `Alice\r\nBcc: x@example.com`) and confirm the HTML contains the escaped forms and no raw tags from the input. `buildEmailSubject(isWinter)` takes no user input: confirm it still has that signature and returns fixed text. Also run `cleanName` + `isValidName` from `lib/name-rules.ts`: plain names (`Ayşe Yılmaz`, `J.R. Smith`, `O'Brien`) must pass; URLs, bare domains (`evil.com`), `@`, `<`, and names over 40 characters must fail.
 
 5. **API validation.** Start the dev server in the background on a free port, wait until it responds, and send requests with `curl`. Every one of these must be rejected with a 400 and a generic message that does not echo the input back:
    - body that is not an object with a `participants` array; fewer than 3; more than 50
    - a participant with non-string, empty, or whitespace-only name or email
-   - name over 100 characters; malformed email; email over 254 characters
+   - name over 40 characters; name containing a link or domain; malformed email; email over 254 characters
    - duplicate emails differing only in case
    
    Then confirm the fourth request inside a minute from the same client returns 429 (the limiter allows 3 per minute per IP, so pace or order the earlier requests with that in mind, or restart the server to reset it). Check the response headers of `/` for `Content-Security-Policy` with a nonce and for the static headers from `next.config.ts`.

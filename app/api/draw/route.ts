@@ -3,7 +3,8 @@ import { Resend } from "resend";
 import { createMatches, Participant } from "@/lib/shuffler";
 import { buildEmailHtml, buildEmailSubject } from "@/lib/email-template";
 import { detectTheme } from "@/lib/theme";
-import { checkRateLimit } from "@/lib/rate-limiter";
+import { checkRateLimit, getClientIp, reserveDailyEmails } from "@/lib/rate-limiter";
+import { cleanName, isValidName, NAME_RULE_MESSAGE } from "@/lib/name-rules";
 
 export interface DrawRequest {
   participants: Participant[];
@@ -17,17 +18,11 @@ export interface DrawResponse {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254; // RFC 5321
 
 export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>> {
   // ── Rate limiting ──────────────────────────────────────────────────────────
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-
-  if (!checkRateLimit(ip)) {
+  if (!(await checkRateLimit(getClientIp(req.headers)))) {
     return NextResponse.json(
       { success: false, sent: 0, failedCount: 0, error: "Too many requests. Please wait a minute." },
       { status: 429 }
@@ -37,16 +32,16 @@ export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const body: DrawRequest = await req.json();
-    const { participants } = body;
+    const submitted = body?.participants;
 
     // ── Structural validation ──────────────────────────────────────────────
-    if (!Array.isArray(participants) || participants.length < 3) {
+    if (!Array.isArray(submitted) || submitted.length < 3) {
       return NextResponse.json(
         { success: false, sent: 0, failedCount: 0, error: "At least 3 participants required." },
         { status: 400 }
       );
     }
-    if (participants.length > 50) {
+    if (submitted.length > 50) {
       return NextResponse.json(
         { success: false, sent: 0, failedCount: 0, error: "Maximum 50 participants allowed." },
         { status: 400 }
@@ -54,22 +49,26 @@ export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>
     }
 
     // ── Per-field validation (no user input echoed back in errors) ─────────
-    for (const p of participants) {
-      if (typeof p.name !== "string" || typeof p.email !== "string") {
+    const participants: Participant[] = [];
+    for (const p of submitted) {
+      if (typeof p?.name !== "string" || typeof p?.email !== "string") {
         return NextResponse.json(
           { success: false, sent: 0, failedCount: 0, error: "Invalid participant data." },
           { status: 400 }
         );
       }
-      if (!p.name.trim() || !p.email.trim()) {
+      // Names are normalised here and only the cleaned value is used from now on
+      const name = cleanName(p.name);
+      if (!name || !p.email.trim()) {
         return NextResponse.json(
           { success: false, sent: 0, failedCount: 0, error: "All participants must have a name and email." },
           { status: 400 }
         );
       }
-      if (p.name.length > MAX_NAME_LENGTH) {
+      // Names go into an email we send, so they must not carry text or links
+      if (!isValidName(name)) {
         return NextResponse.json(
-          { success: false, sent: 0, failedCount: 0, error: "Participant name is too long (max 100 chars)." },
+          { success: false, sent: 0, failedCount: 0, error: NAME_RULE_MESSAGE },
           { status: 400 }
         );
       }
@@ -80,6 +79,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>
           { status: 400 }
         );
       }
+      participants.push({ name, email: p.email });
     }
 
     const emails = participants.map((p) => p.email.toLowerCase());
@@ -87,6 +87,14 @@ export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>
       return NextResponse.json(
         { success: false, sent: 0, failedCount: 0, error: "Duplicate emails found." },
         { status: 400 }
+      );
+    }
+
+    // ── Global daily send budget ──────────────────────────────────────────
+    if (!(await reserveDailyEmails(participants.length))) {
+      return NextResponse.json(
+        { success: false, sent: 0, failedCount: 0, error: "Daily sending limit reached. Please try again tomorrow." },
+        { status: 429 }
       );
     }
 
@@ -101,7 +109,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<DrawResponse>
         resend.emails.send({
           from: fromAddress,
           to: giver.email,
-          subject: buildEmailSubject(giver.name, isWinter),
+          subject: buildEmailSubject(isWinter),
           html: buildEmailHtml({ giverName: giver.name, receiverName: receiver.name, isWinter }),
         })
       )

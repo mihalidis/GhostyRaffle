@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Plus, Send, RefreshCw, CheckCircle, AlertTriangle } from "lucide-react";
 import { Participant } from "@/lib/shuffler";
+import { cleanName, isValidName } from "@/lib/name-rules";
 import ParticipantRow from "./ParticipantRow";
 import PixelButton from "./PixelButton";
 import GhostMascot from "./GhostMascot";
@@ -73,7 +74,9 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
 
     participants.forEach((p, i) => {
       const rowErrors: { name?: string; email?: string } = {};
-      if (!p.name.trim()) rowErrors.name = "Required";
+      const name = cleanName(p.name);
+      if (!name) rowErrors.name = "Required";
+      else if (!isValidName(name)) rowErrors.name = "Letters and numbers only";
       if (!p.email.trim()) {
         rowErrors.email = "Required";
       } else if (!emailRegex.test(p.email)) {

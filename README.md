@@ -58,6 +58,9 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 |---|---|
 | `RESEND_API_KEY` | Your Resend API key |
 | `RESEND_FROM_EMAIL` | Verified sender email address |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL for shared rate-limit counters (recommended in production; without it limits are per server instance) |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
+| `DAILY_EMAIL_CAP` | Optional. Maximum emails sent per day across all draws (default 200) |
 
 ## Deploy
 

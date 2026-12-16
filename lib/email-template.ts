@@ -14,14 +14,6 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#x27;");
 }
 
-/**
- * Strips CR/LF to prevent email header injection via the Subject line.
- * e.g. "Alice\r\nBcc: attacker@evil.com" → "AliceBcc: attacker@evil.com"
- */
-function stripHeaderChars(str: string): string {
-  return str.replace(/[\r\n\t]/g, " ").trim();
-}
-
 export function buildEmailHtml({ giverName, receiverName, isWinter }: EmailData): string {
   // Sanitize all user-supplied values before interpolating into HTML
   giverName = escapeHtml(giverName);
@@ -99,9 +91,12 @@ export function buildEmailHtml({ giverName, receiverName, isWinter }: EmailData)
 </html>`;
 }
 
-export function buildEmailSubject(giverName: string, isWinter: boolean): string {
-  const safe = stripHeaderChars(giverName);
+/**
+ * The subject is fixed text. It carries no user input, so a caller cannot
+ * choose what shows up in the recipient's inbox list.
+ */
+export function buildEmailSubject(isWinter: boolean): string {
   return isWinter
-    ? `❄️👻 ${safe}, your Winter Ghost match awaits...`
-    : `👻 ${safe}, the Ghosty spirits have spoken...`;
+    ? "❄️👻 Your Winter Ghost match awaits..."
+    : "👻 The Ghosty spirits have spoken...";
 }

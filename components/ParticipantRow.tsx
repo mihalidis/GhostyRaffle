@@ -2,6 +2,7 @@
 
 import { Participant } from "@/lib/shuffler";
 import { X } from "lucide-react";
+import { MAX_NAME_LENGTH } from "@/lib/name-rules";
 
 interface ParticipantRowProps {
   index: number;
@@ -34,6 +35,7 @@ export default function ParticipantRow({
         <input
           type="text"
           placeholder="Name"
+          maxLength={MAX_NAME_LENGTH}
           aria-label={`Participant ${index + 1} name`}
           aria-invalid={Boolean(error?.name)}
           value={participant.name}
