@@ -131,15 +131,17 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
   const isLoading = status === "loading";
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {/* Participant rows */}
-      <div className="flex flex-col gap-2">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 min-h-0">
+      {/* Participant rows — on desktop this is the part that scrolls when the
+          list is longer than the viewport; everything else keeps its size.
+          The padding/negative margin leaves room for focus outlines. */}
+      <div className="flex flex-col gap-2 min-h-0 lg:min-h-[9.5rem] lg:overflow-y-auto p-1 -m-1 lg:pr-2">
         {/* Header labels */}
-        <div className="flex gap-2 sm:gap-3 ml-9 mr-10">
-          <span className="flex-1 text-[7px] font-['Press_Start_2P'] text-[#7B6FA0] uppercase tracking-widest">
+        <div className="flex gap-2 sm:gap-3 ml-9 sm:ml-10 mr-[52px] sm:mr-14" aria-hidden>
+          <span className="flex-1 text-xl text-ink-dim uppercase tracking-widest">
             Name
           </span>
-          <span className="flex-[2] text-[7px] font-['Press_Start_2P'] text-[#7B6FA0] uppercase tracking-widest">
+          <span className="flex-[2] text-xl text-ink-dim uppercase tracking-widest">
             Email
           </span>
         </div>
@@ -166,23 +168,23 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
           onClick={handleAdd}
           className="w-full flex items-center justify-center gap-2"
         >
-          <Plus size={10} />
+          <Plus size={14} />
           ADD PLAYER
         </PixelButton>
       )}
 
-      <div className="text-[7px] font-['Press_Start_2P'] text-[#B8A9D9]">
+      <div className="text-xl text-ink-muted tracking-wide">
         {participants.length} / {MAX} PLAYERS
       </div>
 
       {/* Separator */}
-      <div className="border-t-2 border-dashed border-[#2A1550]" />
+      <div className="border-t-2 border-dashed border-line-soft" />
 
       {/* Global error */}
       {globalError && (
-        <div className="flex items-start gap-3 p-4 border-2 border-[#FF3366] bg-[#1A0010]">
-          <AlertTriangle size={14} className="text-[#FF3366] flex-shrink-0 mt-0.5" />
-          <p className="text-[8px] font-['Press_Start_2P'] text-[#FF3366] leading-relaxed">
+        <div role="alert" className="flex items-start gap-3 p-4 border-2 border-danger-line bg-danger-panel">
+          <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
+          <p className="text-2xl text-ink">
             {globalError}
           </p>
         </div>
@@ -190,22 +192,22 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
 
       {/* Success state */}
       {status === "success" && result && (
-        <div className="flex flex-col items-center gap-4 p-6 border-2 border-[#00FF88] bg-[#001A0D]">
+        <div role="status" className="flex flex-col items-center gap-4 p-6 border-2 border-success bg-success-panel">
           <GhostMascot size={56} color={ghostColor} variant="success" />
           <div className="text-center">
-            <p className="text-[11px] font-['Press_Start_2P'] text-[#00FF88] mb-2">
+            <p className="font-display text-sm text-success mb-3">
               DRAW COMPLETE!
             </p>
-            <p className="text-[8px] font-['Press_Start_2P'] text-[#B8A9D9] leading-loose">
+            <p className="text-3xl text-ink">
               {result.sent} GHOST MAIL{result.sent !== 1 ? "S" : ""} SENT
             </p>
             {result.failedCount > 0 && (
-              <p className="text-[7px] font-['Press_Start_2P'] text-[#FF3366] mt-2 leading-loose">
+              <p className="text-2xl text-danger mt-1">
                 {result.failedCount} FAILED
               </p>
             )}
           </div>
-          <p className="text-[7px] font-['Press_Start_2P'] text-[#B8A9D9] text-center leading-loose">
+          <p className="text-2xl text-ink-muted text-center">
             NO MATCHES WERE STORED.
             <br />
             THE GHOSTS KNOW. NO ONE ELSE DOES.
@@ -215,8 +217,8 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
 
       {/* Partial error */}
       {status === "error" && result && (
-        <div className="p-4 border-2 border-[#FF3366] bg-[#1A0010]">
-          <p className="text-[8px] font-['Press_Start_2P'] text-[#FF3366] leading-loose">
+        <div role="alert" className="p-4 border-2 border-danger-line bg-danger-panel">
+          <p className="text-2xl text-ink">
             {result.failedCount} GHOST MAIL{result.failedCount !== 1 ? "S" : ""} COULD NOT BE DELIVERED.
             <br />CHECK SERVER LOGS FOR DETAILS.
           </p>
@@ -227,7 +229,7 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
       {isLoading && (
         <div className="flex flex-col items-center gap-4 py-4">
           <GhostMascot size={48} color={ghostColor} variant="shuffle" />
-          <p className="text-[9px] font-['Press_Start_2P'] text-[#B8A9D9] animate-pulse">
+          <p className="font-display text-[11px] text-ink-muted animate-pulse">
             SHUFFLING GHOSTS...
           </p>
         </div>
@@ -244,9 +246,9 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
             className="w-full flex items-center justify-center gap-3"
           >
             {isLoading ? (
-              <RefreshCw size={12} className="animate-spin" />
+              <RefreshCw size={16} className="animate-spin" />
             ) : (
-              <Send size={12} />
+              <Send size={16} />
             )}
             {isLoading ? "HAUNTING..." : "START DRAW"}
           </PixelButton>
@@ -258,7 +260,7 @@ export default function DrawForm({ ghostColor }: { ghostColor: string }) {
             onClick={handleReset}
             className="w-full flex items-center justify-center gap-3"
           >
-            <RefreshCw size={12} />
+            <RefreshCw size={16} />
             NEW DRAW
           </PixelButton>
         )}

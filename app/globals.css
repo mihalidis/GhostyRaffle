@@ -1,12 +1,81 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
 @import "tailwindcss";
 
+/*
+ * Palette — the original purple arcade colours, named once here. Components
+ * use the Tailwind utilities generated from the @theme block below
+ * (bg-surface, text-ink, …) instead of repeating hex values.
+ */
 :root {
-  --ghost-pink: #FF007F;
-  --ghost-purple: #2D1B4E;
-  --ghost-white: #F8F8FF;
-  --cyber-blue: #00E5FF;
-  --deep-bg: #1A1530;
+  --gr-page: #1a1530;
+  --gr-deep: #130a24;
+  --gr-surface: #1e1035;
+  --gr-panel: #160d2a;
+  --gr-line: #3d1f6e;
+  --gr-line-soft: #2a1550;
+  --gr-bevel-light: #4a2080;
+  --gr-bevel-dark: #1a0d2e;
+
+  /* Text: dim (#7b6fa0) is too faint for small copy, so it is kept for
+     placeholders and disabled controls only. */
+  --gr-ink: #f8f8ff;
+  --gr-ink-muted: #d4c8f0;
+  --gr-ink-dim: #b8a9d9;
+
+  --gr-field: #1e1040;
+  --gr-field-ink: #f8f8ff;
+  --gr-field-line: #6b5a9e;
+  --gr-field-hint: #7b6fa0;
+
+  --gr-accent: #ff007f;
+  --gr-accent-2: #00e5ff;
+  --gr-primary: #ff007f;
+  --gr-primary-ink: #f8f8ff;
+  --gr-primary-line: #cc0066;
+  --gr-primary-shadow: #7b0040;
+  --gr-secondary: #7b00ff;
+  --gr-secondary-ink: #f8f8ff;
+  --gr-secondary-line: #5500bb;
+  --gr-secondary-shadow: #2d0080;
+  --gr-outline-shadow: #007b8a;
+
+  --gr-success: #00ff88;
+  --gr-success-panel: #001a0d;
+  --gr-danger: #ff3366;
+  --gr-danger-line: #ff3366;
+  --gr-danger-panel: #1a0010;
+}
+
+@theme inline {
+  --font-display: "Press Start 2P", monospace;
+  --font-body: "VT323", "Courier New", monospace;
+
+  --color-page: var(--gr-page);
+  --color-deep: var(--gr-deep);
+  --color-surface: var(--gr-surface);
+  --color-panel: var(--gr-panel);
+  --color-line: var(--gr-line);
+  --color-line-soft: var(--gr-line-soft);
+  --color-ink: var(--gr-ink);
+  --color-ink-muted: var(--gr-ink-muted);
+  --color-ink-dim: var(--gr-ink-dim);
+  --color-field: var(--gr-field);
+  --color-field-ink: var(--gr-field-ink);
+  --color-field-line: var(--gr-field-line);
+  --color-field-hint: var(--gr-field-hint);
+  --color-accent: var(--gr-accent);
+  --color-accent-2: var(--gr-accent-2);
+  --color-primary: var(--gr-primary);
+  --color-primary-ink: var(--gr-primary-ink);
+  --color-primary-line: var(--gr-primary-line);
+  --color-secondary: var(--gr-secondary);
+  --color-secondary-ink: var(--gr-secondary-ink);
+  --color-secondary-line: var(--gr-secondary-line);
+  --color-success: var(--gr-success);
+  --color-success-panel: var(--gr-success-panel);
+  --color-danger: var(--gr-danger);
+  --color-danger-line: var(--gr-danger-line);
+  --color-danger-panel: var(--gr-danger-panel);
 }
 
 * {
@@ -19,10 +88,13 @@ body {
 }
 
 body {
-  background-color: #1A1530;
-  color: #F8F8FF;
-  font-family: "Press Start 2P", monospace;
-  image-rendering: pixelated;
+  background-color: var(--gr-page);
+  color: var(--gr-ink);
+  /* Body copy uses VT323 (clear digits, reads well from 20px up);
+     Press Start 2P is for headings and buttons only */
+  font-family: var(--font-body);
+  font-size: 22px;
+  line-height: 1.3;
 }
 
 /* Crisp pixel SVGs — class only (CSP blocks style= on elements) */
@@ -37,8 +109,8 @@ body {
   pointer-events: none;
   opacity: 0.05;
   background-image:
-    linear-gradient(#ff007f 1px, transparent 1px),
-    linear-gradient(90deg, #ff007f 1px, transparent 1px);
+    linear-gradient(var(--gr-accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gr-accent) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -60,16 +132,16 @@ body::before {
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #1A1530;
+  background: var(--gr-deep);
 }
 ::-webkit-scrollbar-thumb {
-  background: #3D1F6E;
+  background: var(--gr-line-soft);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF007F;
+  background: var(--gr-accent);
 }
 
 /* Keyframe animations */
@@ -97,12 +169,12 @@ body::before {
   100% { transform: translateX(-20px) scaleX(1); }
 }
 
+/* Steady pixel drop-shadow with a short glitch burst, so the title stays readable */
 @keyframes glitch {
-  0%   { text-shadow: 2px 0 #FF007F, -2px 0 #00E5FF; }
-  25%  { text-shadow: -2px 0 #FF007F, 2px 0 #00E5FF; }
-  50%  { text-shadow: 2px 2px #FF007F, -2px -2px #00E5FF; }
-  75%  { text-shadow: -2px 2px #7B00FF, 2px -2px #00E5FF; }
-  100% { text-shadow: 2px 0 #FF007F, -2px 0 #00E5FF; }
+  0%, 88%, 100% { text-shadow: 3px 3px 0 var(--gr-deep); }
+  90%  { text-shadow: 3px 0 var(--gr-accent-2), -3px 0 var(--gr-secondary); }
+  93%  { text-shadow: -3px 0 var(--gr-accent-2), 3px 0 var(--gr-secondary); }
+  96%  { text-shadow: 2px 2px var(--gr-accent-2), -2px -2px var(--gr-secondary); }
 }
 
 @keyframes blink {
@@ -112,22 +184,37 @@ body::before {
 
 /* Pixel border utility */
 .pixel-border {
-  border: 4px solid #3D1F6E;
-  box-shadow: inset -4px -4px 0 #1A0D2E, inset 4px 4px 0 #4A2080;
+  border: 4px solid var(--gr-line);
+  box-shadow:
+    inset -4px -4px 0 var(--gr-bevel-dark),
+    inset 4px 4px 0 var(--gr-bevel-light),
+    6px 6px 0 var(--gr-deep);
 }
 
-.pixel-border-glow {
-  border: 3px solid #FF007F;
-  box-shadow: 0 0 12px #FF007F44, 4px 4px 0 #7B0040;
-}
-
-/* Title glitch effect */
+/* Title: pixel drop-shadow + occasional glitch */
 .title-glitch {
-  animation: glitch 3s infinite;
+  text-shadow: 3px 3px 0 var(--gr-deep);
+  animation: glitch 6s infinite;
 }
 
 /* Cursor blink */
 .cursor-blink::after {
   content: "_";
   animation: blink 1s step-end infinite;
+}
+
+/* Keyboard focus ring — visible on every interactive element */
+:focus-visible {
+  outline: 3px solid var(--gr-accent-2);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

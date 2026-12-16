@@ -9,21 +9,21 @@ interface PixelButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md" | "lg";
 }
 
+const press =
+  "hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]";
+
+// Colours come from the theme variables in app/globals.css.
 const variantStyles = {
-  primary:
-    "bg-[#FF007F] text-[#F8F8FF] border-[#CC0066] shadow-[4px_4px_0_#7B0040] hover:shadow-[2px_2px_0_#7B0040] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]",
-  secondary:
-    "bg-[#7B00FF] text-[#F8F8FF] border-[#5500BB] shadow-[4px_4px_0_#2D0080] hover:shadow-[2px_2px_0_#2D0080] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]",
-  danger:
-    "bg-[#FF3366] text-[#F8F8FF] border-[#CC1144] shadow-[4px_4px_0_#7B0022] hover:shadow-[2px_2px_0_#7B0022] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]",
-  ghost:
-    "bg-transparent text-[#00E5FF] border-[#00E5FF] shadow-[4px_4px_0_#007B8A] hover:shadow-[2px_2px_0_#007B8A] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]",
+  primary: `bg-primary text-primary-ink border-primary-line shadow-[4px_4px_0_var(--gr-primary-shadow)] hover:shadow-[2px_2px_0_var(--gr-primary-shadow)] ${press}`,
+  secondary: `bg-secondary text-secondary-ink border-secondary-line shadow-[4px_4px_0_var(--gr-secondary-shadow)] hover:shadow-[2px_2px_0_var(--gr-secondary-shadow)] ${press}`,
+  danger: `bg-danger text-ink border-[#CC1144] shadow-[4px_4px_0_#7B0022] hover:shadow-[2px_2px_0_#7B0022] ${press}`,
+  ghost: `bg-transparent text-accent-2 border-accent-2 shadow-[4px_4px_0_var(--gr-outline-shadow)] hover:shadow-[2px_2px_0_var(--gr-outline-shadow)] ${press}`,
 };
 
 const sizeStyles = {
-  sm: "px-3 py-2 text-[8px] border-2",
-  md: "px-5 py-3 text-[10px] border-[3px]",
-  lg: "px-8 py-4 text-[12px] border-4",
+  sm: "px-4 py-3 text-[10px] border-2",
+  md: "px-5 py-3 text-[11px] border-[3px]",
+  lg: "px-8 py-4 text-[13px] border-4",
 };
 
 export default function PixelButton({
@@ -37,9 +37,9 @@ export default function PixelButton({
   return (
     <button
       className={clsx(
-        "font-['Press_Start_2P'] uppercase tracking-wider cursor-pointer",
+        "font-display uppercase tracking-wider leading-normal cursor-pointer",
         "transition-all duration-75 select-none",
-        "disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-x-0 disabled:translate-y-0",
+        "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-x-0 disabled:translate-y-0",
         variantStyles[variant],
         sizeStyles[size],
         className
