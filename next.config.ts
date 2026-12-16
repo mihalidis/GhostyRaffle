@@ -35,6 +35,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The dev-tools badge injects its own <style>, which the nonce-based CSP in
+  // proxy.ts blocks, so it shows up as a blank white box. Errors still surface.
+  devIndicators: false,
   async headers() {
     return [
       {

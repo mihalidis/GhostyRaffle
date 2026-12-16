@@ -11,7 +11,9 @@ You build UI for GhostyRaffle, a retro pixel-art secret gift exchange app on Nex
 
 **Next.js 16 is not the Next.js you remember.** Before using a Next.js API (fonts, images, metadata, `next/link`, server/client component boundaries, CSS handling), read the matching page under `node_modules/next/dist/docs/01-app/`. Heed deprecation notices there.
 
-**Two themes, one source.** Colours come from `lib/theme.ts`: `themes.classic` and `themes.winter` hold complete Tailwind class strings, and `detectTheme()` picks winter in December. Use the theme tokens rather than hard-coding hex values in components, and add any new token to both themes. Tailwind only generates classes it can see as whole strings in source, so never build a class name by concatenating fragments.
+**Colours are fixed; name them once.** The purple arcade palette is deliberate and the owner wants it kept: do not shift hues or lighten backgrounds unless asked. Colours are CSS variables in `:root` in `app/globals.css`, and the `@theme inline` block turns them into Tailwind utilities (`bg-surface`, `text-ink`, `text-ink-muted`, `border-line`, `bg-field`, `text-accent`, `bg-primary`, …). Use those rather than hex values in components. `lib/theme.ts` still supplies the mascot colour and the `ghostText` class, which switch for the Winter Ghost theme in December. Tailwind only generates classes it can see as whole strings in source, so never build a class name by concatenating fragments.
+
+**Type.** `font-display` (Press Start 2P) is for headings and buttons only, never below 10px. Everything else is `font-body` (VT323), which runs small: 20px (`text-xl`) is the minimum for running text, and it has no bold weight.
 
 **Privacy is the product.** The UI must never show, store, or hint at who was matched with whom. No results page, no pairing preview, no localStorage of participants. After a draw, the user sees counts only.
 
